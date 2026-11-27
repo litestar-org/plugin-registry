@@ -15,8 +15,8 @@ maintainers:
 compatibility:
   litestar: '>=2.22.0'
 icon: _default_icon.svg
-stars: 109
-monthly_downloads: 17834
+stars: 110
+monthly_downloads: 18246
 latest_version: 0.74.1
 updated_at: '2026-11-22T21:26:11'
 created_at: '2024-10-30T00:48:46'
