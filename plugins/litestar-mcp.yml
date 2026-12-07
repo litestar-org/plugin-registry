@@ -16,9 +16,9 @@ compatibility:
   litestar: '>=2.23.0'
 icon: litestar-mcp.svg
 stars: 14
-monthly_downloads: 21294
-latest_version: 0.21.0
-updated_at: '2026-12-05T22:49:32'
+monthly_downloads: 21544
+latest_version: 0.22.0
+updated_at: '2026-12-06T22:24:04'
 created_at: '2025-09-06T19:14:18'
 python_compatibility_raw: '>=3.10'
 python_compatibility:

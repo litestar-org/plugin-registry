@@ -16,9 +16,9 @@ compatibility:
   litestar: '>=2.22.0'
 icon: litestar-vite.svg
 stars: 37
-monthly_downloads: 28479
-latest_version: 0.34.0
-updated_at: '2026-11-19T22:08:17'
+monthly_downloads: 28160
+latest_version: 0.35.0
+updated_at: '2026-12-07T01:47:57'
 created_at: '2023-10-04T03:45:35'
 python_compatibility_raw: '>=3.10'
 python_compatibility:
