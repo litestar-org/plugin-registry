@@ -16,20 +16,18 @@ compatibility:
   litestar: '>=2.0.1'
 icon: _default_icon.svg
 stars: 35
-monthly_downloads: 23953
-latest_version: 0.8.0
-updated_at: '2026-06-03T21:07:52'
+monthly_downloads: 24625
+latest_version: 0.9.0
+updated_at: '2026-12-08T03:54:18'
 created_at: '2023-10-04T03:57:48'
-python_compatibility_raw: '>=3.9'
+python_compatibility_raw: '>=3.11'
 python_compatibility:
-  raw: '>=3.9'
-  specifier_set: '>=3.9'
+  raw: '>=3.11'
+  specifier_set: '>=3.11'
   compatible:
-  - '3.9'
-  - '3.10'
   - '3.11'
   - '3.12'
   - '3.13'
   - '3.14'
-changelog: https://cofin.github.io/litesatr-saq/latest/changelog
-issues: https://github.com/cofin/litestar-saq/issues/
+changelog: https://litestar-org.github.io/litestar-saq/changelog/
+issues: null
