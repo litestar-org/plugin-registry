@@ -15,8 +15,8 @@ maintainers:
 compatibility:
   litestar: '>=2.23.0'
 icon: advanced-alchemy.png
-stars: 822
-monthly_downloads: 688912
+stars: 823
+monthly_downloads: 685321
 latest_version: 1.12.0
 updated_at: '2026-12-07T02:05:29'
 created_at: '2023-09-17T17:39:42'
