@@ -16,7 +16,7 @@ compatibility:
   litestar: '>=2.24.0'
 icon: litestar-queues.svg
 stars: 11
-monthly_downloads: 5163
+monthly_downloads: 5300
 latest_version: 0.16.2
 updated_at: '2026-12-08T15:41:47'
 created_at: '2026-06-29T20:51:10'

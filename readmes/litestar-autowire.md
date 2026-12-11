@@ -77,6 +77,33 @@ The summary includes the number of loaded controllers, domains, listeners, and
 tasks. Debug logs include the controller inventory grouped by domain. Set
 `log_discovered=False` to disable these logs.
 
+## Feature Filtering
+
+Filter discovered child feature packages before import using `include_features`,
+`exclude_features`, or a callable `feature_filter`:
+
+```python
+AutowireConfig(
+    domain_packages=["my_app.domains"],
+    include_features=("accounts", "billing"),
+)
+```
+
+Or mount every feature package except specific ones (`exclude_features` takes
+precedence when combined with `include_features`):
+
+```python
+AutowireConfig(
+    domain_packages=["my_app.domains"],
+    exclude_features=("legacy",),
+)
+```
+
+Excluded packages are never imported. The same filter applies to controllers,
+event listeners, `"queues"` task discovery, and custom `AutowireLoader`
+integrations. An `include_features` name that matches no feature package logs a
+warning listing the available names.
+
 ## Integrations
 
 Built-in integrations use string aliases:
@@ -95,6 +122,48 @@ AutowireConfig(
 
 Unknown string aliases raise `ValueError` so typos do not silently disable an
 integration.
+
+Listing them is optional. Autowire enables a built-in integration when the
+application already uses it:
+
+- `dishka` when a discovered controller handler declares a `FromDishka[...]`
+  parameter and no `router_class` is set. Handlers already wrapped with
+  Dishka's `inject` decorator are left alone.
+- `queues` when `QueuePlugin` from `litestar_queues` is registered on the
+  application.
+
+Detected integrations are named in the startup log. Listed integrations and an
+explicit `router_class` always take precedence, and
+`detect_integrations=False` turns detection off.
+
+### Plugin order
+
+`AutowirePlugin` works in any position in `plugins=[...]`. Plugins that read
+route handlers while the application is being configured only see discovered
+controllers when `AutowirePlugin` is listed before them, so listing it first is
+a good default.
+
+### Workers and commands
+
+Processes that do not build the Litestar application can reuse the same
+configuration object:
+
+```python
+from litestar_autowire import AutowireConfig
+
+autowire = AutowireConfig(
+    domain_packages=["my_app.domains"],
+    exclude_features=("legacy",),
+)
+
+task_names = autowire.load_queue_tasks()
+feature_packages = autowire.resolve_feature_packages()
+```
+
+`load_queue_tasks()` imports the same task modules as the `queues` integration,
+and `resolve_feature_packages()` returns the selected feature packages for
+custom loaders. Calling `litestar_queues.discover_tasks` directly walks the
+whole package and does not apply feature filters.
 
 Use `AutowireLoader` when another registry needs each discovered domain module
 loaded:
