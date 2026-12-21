@@ -16,9 +16,9 @@ compatibility:
   litestar: '>=2.22.0'
 icon: _default_icon.svg
 stars: 114
-monthly_downloads: 28893
-latest_version: 0.76.2
-updated_at: '2026-12-15T07:44:39'
+monthly_downloads: 28947
+latest_version: 0.77.0
+updated_at: '2026-12-21T00:25:28'
 created_at: '2024-10-30T00:48:46'
 python_compatibility_raw: <4.0,>=3.11
 python_compatibility:
