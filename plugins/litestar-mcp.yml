@@ -15,8 +15,8 @@ maintainers:
 compatibility:
   litestar: '>=2.23.0'
 icon: litestar-mcp.svg
-stars: 16
-monthly_downloads: 26374
+stars: 17
+monthly_downloads: 26411
 latest_version: 0.26.0
 updated_at: '2026-12-22T21:37:00'
 created_at: '2025-09-06T19:14:18'
