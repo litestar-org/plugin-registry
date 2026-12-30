@@ -16,9 +16,9 @@ compatibility:
   litestar: '>=2.15.0'
 icon: litestar-granian.png
 stars: 45
-monthly_downloads: 30289
-latest_version: 0.17.1
-updated_at: '2026-12-08T17:57:16'
+monthly_downloads: 30713
+latest_version: 0.19.1
+updated_at: '2026-12-30T04:02:44'
 created_at: '2023-10-02T01:42:04'
 python_compatibility_raw: '>=3.11'
 python_compatibility:
@@ -29,5 +29,5 @@ python_compatibility:
   - '3.12'
   - '3.13'
   - '3.14'
-changelog: https://cofin.github.io/litestar-granian/changelog/
+changelog: https://cofin.github.io/litestar-granian/changelog.html
 issues: null
