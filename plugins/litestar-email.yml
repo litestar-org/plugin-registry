@@ -1,10 +1,10 @@
 key: litestar-email
 name: Litestar Email
-description: Email plugin for Litestar
+description: Async email plugin for Litestar with SMTP, Gmail, Resend, SendGrid, Mailgun, and Amazon SES support
 pypi: litestar-email
 repo: litestar-org/litestar-email
 github: https://github.com/litestar-org/litestar-email
-website: https://github.com/litestar-org/litestar-email
+website: https://litestar-org.github.io/litestar-email/
 documentation: https://litestar-org.github.io/litestar-email/
 category: Others
 type: official
@@ -13,8 +13,8 @@ maintainers:
   github: cofin
   avatar: https://avatars.githubusercontent.com/u/204685?v=4
 compatibility:
-  litestar: '>=2.0.0'
-icon: _default_icon.svg
+  litestar: '>=2.25.0'
+icon: litestar-email.svg
 stars: 16
 monthly_downloads: 6776
 latest_version: 0.5.1
