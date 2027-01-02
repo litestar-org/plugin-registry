@@ -1,13 +1,56 @@
-# Litestar Autowire
+<div align="center">
 
-Domain package discovery for Litestar applications.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/cofin/litestar-autowire/main/docs/_static/banner-inline-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/cofin/litestar-autowire/main/docs/_static/banner-inline-light.svg">
+  <img alt="Litestar Autowire" src="https://raw.githubusercontent.com/cofin/litestar-autowire/main/docs/_static/banner-inline-light.svg" width="520">
+</picture>
 
-`litestar-autowire` lets a Litestar app treat each feature or bounded context as
-a small Python package. Group the domain's controllers, listeners, and jobs
-together, then wire the domain root into the app once.
+<p><strong>Domain package discovery for Litestar controllers, event listeners, DI providers, and queue tasks.</strong></p>
 
-Use it when your app has a `domains/` package and each domain owns its Litestar
-surface:
+<p>
+  <a href="https://pypi.org/project/litestar-autowire/">PyPI</a>
+  &middot;
+  <a href="https://github.com/cofin/litestar-autowire/actions/workflows/ci.yml">CI</a>
+  &middot;
+  <a href="https://cofin.github.io/litestar-autowire/">Documentation</a>
+  &middot;
+  <a href="https://github.com/cofin/litestar-autowire/blob/main/LICENSE">MIT License</a>
+  &middot;
+  <a href="https://discord.gg/litestar">Discord</a>
+</p>
+
+<p>
+  <a href="https://cofin.github.io/litestar-autowire/getting-started.html">Getting Started</a>
+  &middot;
+  <a href="https://cofin.github.io/litestar-autowire/getting-started.html#feature-filtering">Feature Filtering</a>
+  &middot;
+  <a href="https://cofin.github.io/litestar-autowire/getting-started.html#dependency-injection">Dependency Injection</a>
+  &middot;
+  <a href="https://cofin.github.io/litestar-autowire/getting-started.html#optional-integrations">Integrations</a>
+  &middot;
+  <a href="https://cofin.github.io/litestar-autowire/#api">API Reference</a>
+  &middot;
+  <a href="https://cofin.github.io/litestar-autowire/changelog.html">Changelog</a>
+</p>
+
+</div>
+
+---
+
+`litestar-autowire` wires domain packages into a [Litestar](https://litestar.dev/) application so each feature owns its routes, listeners, DI providers, and background tasks. Register your domain package root once instead of importing every controller and hook by hand. Works with Python 3.10+ on both Litestar 2 (`>=2.25.0`) and Litestar 3.
+
+## Install
+
+```bash
+pip install litestar-autowire
+```
+
+For optional [Litestar Queues](https://github.com/cofin/litestar-queues) task discovery, install `litestar-autowire[queues]`.
+
+## Quick Start
+
+Organize each domain as a package under a shared root:
 
 ```text
 my_app/
@@ -15,30 +58,15 @@ my_app/
     accounts/
       controllers.py
       events.py
+      providers.py
       jobs.py
     billing/
       controllers.py
 ```
 
-## Installation
-
-```bash
-pip install litestar-autowire
-```
-
-Optional integrations:
-
-```bash
-pip install "litestar-autowire[dishka]"
-pip install "litestar-autowire[queues]"
-```
-
-## Quick Start
-
-Define normal Litestar controllers inside a domain package:
+Define regular Litestar controllers inside a domain package (`my_app/domains/accounts/controllers.py`):
 
 ```python
-# my_app/domains/accounts/controllers.py
 from litestar import Controller, get
 
 
@@ -50,7 +78,7 @@ class AccountController(Controller):
         return {"status": "ok"}
 ```
 
-Register the domain root once:
+Register the domain root once when creating your app:
 
 ```python
 from litestar import Litestar
@@ -58,39 +86,23 @@ from litestar_autowire import AutowireConfig, AutowirePlugin
 
 app = Litestar(
     plugins=[
-        AutowirePlugin(
-            AutowireConfig(domain_packages=["my_app.domains"]),
-        )
+        AutowirePlugin(AutowireConfig(domain_packages=["my_app.domains"])),
     ],
 )
 ```
 
-Autowire checks the configured domain package root and its direct child domain
-packages for these module names:
+Autowire inspects the configured root and each direct child package for these module names:
 
-- controllers: `controllers`, `routes`, `controller`, `route`
-- listeners: `events`, `listeners`
-- queue tasks: `jobs`
-
-By default, Autowire defers discovery logs to the Litestar startup lifespan.
-The summary includes the number of loaded controllers, domains, listeners, and
-tasks. Debug logs include the controller inventory grouped by domain. Set
-`log_discovered=False` to disable these logs.
+| Component | Default modules | Notes |
+| --- | --- | --- |
+| Controllers | `controllers`, `routes`, `controller`, `route` | Registers `Controller` subclasses |
+| Event listeners | `events`, `listeners` | Registers Litestar `EventListener` instances |
+| DI providers | `providers` | Opt-in on Litestar 3 via `discover_providers=True` |
+| Queue tasks | `jobs` | Loads tasks when `"queues"` is enabled or `QueuePlugin` is registered |
 
 ## Feature Filtering
 
-Filter discovered child feature packages before import using `include_features`,
-`exclude_features`, or a callable `feature_filter`:
-
-```python
-AutowireConfig(
-    domain_packages=["my_app.domains"],
-    include_features=("accounts", "billing"),
-)
-```
-
-Or mount every feature package except specific ones (`exclude_features` takes
-precedence when combined with `include_features`):
+Include or exclude child domain packages before import using `include_features`, `exclude_features`, or a callable `feature_filter`:
 
 ```python
 AutowireConfig(
@@ -99,121 +111,41 @@ AutowireConfig(
 )
 ```
 
-Excluded packages are never imported. The same filter applies to controllers,
-event listeners, `"queues"` task discovery, and custom `AutowireLoader`
-integrations. An `include_features` name that matches no feature package logs a
-warning listing the available names.
+Excluded packages are never imported. The same filter applies across controllers, listeners, providers, queue tasks, and custom loaders. See [Feature Filtering](https://cofin.github.io/litestar-autowire/getting-started.html#feature-filtering) for allowlists and dynamic flags.
 
-## Integrations
+## Dependency Injection
 
-Built-in integrations use string aliases:
+On Litestar 3, enable `discover_providers=True` to collect `Provider` instances, `@provide()` functions, and `@service` / `@factory` helpers from domain `providers.py` modules:
 
 ```python
-AutowireConfig(
-    domain_packages=["my_app.domains"],
-    integrations=["dishka", "queues"],
-)
+from litestar_autowire import factory, service
+
+
+@factory(scope="app")
+def region() -> str:
+    return "us-central"
+
+
+@service(scope="request")
+class AccountService:
+    def __init__(self, region: str) -> None:
+        self.region = region
 ```
 
-- `dishka`: wrap discovered controllers in Dishka's Litestar router. Configure
-  Dishka separately with `setup_dishka(...)`.
-- `queues`: import task modules through `litestar_queues.discover_tasks`.
-  Configure `QueuePlugin` separately in the Litestar app.
+`@service` returns the class unchanged so controllers and tests can import it directly and annotate `TypeDependency[AccountService]`. External DI containers such as Dishka and `svcs` work on both Litestar 2 and 3 through `HandlerWrapper`, `router_class`, and `config.discover()`. See [Dependency Injection](https://cofin.github.io/litestar-autowire/getting-started.html#dependency-injection) for full examples.
 
-Unknown string aliases raise `ValueError` so typos do not silently disable an
-integration.
+## Queues, Workers, and Custom Loaders
 
-Listing them is optional. Autowire enables a built-in integration when the
-application already uses it:
+- Auto-detects `QueuePlugin` from `litestar-queues` when registered on the app, or enable explicitly with `integrations=["queues"]`.
+- Share one `AutowireConfig` with background workers and CLIs via `load_queue_tasks()`, `resolve_feature_packages()`, `discover()`, and `build_di_registry()`.
+- Plug in custom registries with `AutowireLoader` or a custom integration class implementing `on_autowire(context)`.
 
-- `dishka` when a discovered controller handler declares a `FromDishka[...]`
-  parameter and no `router_class` is set. Handlers already wrapped with
-  Dishka's `inject` decorator are left alone.
-- `queues` when `QueuePlugin` from `litestar_queues` is registered on the
-  application.
+Full guides live in [Optional Integrations](https://cofin.github.io/litestar-autowire/getting-started.html#optional-integrations) and [Workers and Commands](https://cofin.github.io/litestar-autowire/getting-started.html#workers-and-commands).
 
-Detected integrations are named in the startup log. Listed integrations and an
-explicit `router_class` always take precedence, and
-`detect_integrations=False` turns detection off.
+## Documentation and License
 
-### Plugin order
+- [Documentation](https://cofin.github.io/litestar-autowire/)
+- [Contribution Guide](https://cofin.github.io/litestar-autowire/contribution-guide.html)
+- [Changelog](https://cofin.github.io/litestar-autowire/changelog.html)
 
-`AutowirePlugin` works in any position in `plugins=[...]`. Plugins that read
-route handlers while the application is being configured only see discovered
-controllers when `AutowirePlugin` is listed before them, so listing it first is
-a good default.
-
-### Workers and commands
-
-Processes that do not build the Litestar application can reuse the same
-configuration object:
-
-```python
-from litestar_autowire import AutowireConfig
-
-autowire = AutowireConfig(
-    domain_packages=["my_app.domains"],
-    exclude_features=("legacy",),
-)
-
-task_names = autowire.load_queue_tasks()
-feature_packages = autowire.resolve_feature_packages()
-```
-
-`load_queue_tasks()` imports the same task modules as the `queues` integration,
-and `resolve_feature_packages()` returns the selected feature packages for
-custom loaders. Calling `litestar_queues.discover_tasks` directly walks the
-whole package and does not apply feature filters.
-
-Use `AutowireLoader` when another registry needs each discovered domain module
-loaded:
-
-```python
-from litestar_autowire import AutowireConfig, AutowireLoader
-
-config = AutowireConfig(
-    domain_packages=["my_app.domains"],
-    integrations=[
-        AutowireLoader(
-            name="inventory_jobs",
-            modules="jobs",
-            loader="my_app.jobs:discover_jobs",
-        )
-    ],
-)
-```
-
-The loader receives existing module paths such as
-`my_app.domains.accounts.jobs`. Use the `pkg.module:func` form to make the
-module import and callable lookup explicit. If the loader returns an integer,
-Autowire adds it to the startup task count.
-
-For custom behavior, pass an integration object:
-
-```python
-from litestar_autowire import AutowireConfig, AutowireContext
-
-
-class InventoryIntegration:
-    name = "inventory"
-
-    def on_autowire(self, context: AutowireContext) -> None:
-        context.app_config.state["autowire_domain_packages"] = context.config.domain_packages
-
-
-config = AutowireConfig(
-    domain_packages=["my_app.domains"],
-    integrations=[InventoryIntegration()],
-)
-```
-
-Custom integration names cannot reuse built-in names.
-
-## Development
-
-```bash
-uv sync --all-extras --dev
-make lint
-make test
-make docs
-```
+Distributed under the [MIT License](https://github.com/cofin/litestar-autowire/blob/main/LICENSE).
